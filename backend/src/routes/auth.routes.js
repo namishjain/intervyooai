@@ -5,11 +5,25 @@ const authMiddleware = require("../middlewares/auth.middleware")
 const authRouter = Router()
 
 /**
- * @route POST /api/auth/google
- * @description Verify a Google ID token and create or sign in a user
+ * @route POST /api/auth/signup
+ * @description Start email-verified account registration
  * @access Public
  */
-authRouter.post("/google", authController.googleLoginController)
+authRouter.post("/signup", authController.signupController)
+
+/**
+ * @route POST /api/auth/login
+ * @description Verify password and send an email verification code
+ * @access Public
+ */
+authRouter.post("/login", authController.loginController)
+
+/**
+ * @route POST /api/auth/verify-otp
+ * @description Verify an email code and create a session
+ * @access Public
+ */
+authRouter.post("/verify-otp", authController.verifyOtpController)
 
 /**
  * @route GET /api/auth/logout

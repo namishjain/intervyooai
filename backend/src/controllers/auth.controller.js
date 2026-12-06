@@ -1,6 +1,14 @@
+const crypto = require("node:crypto")
+const bcrypt = require("bcryptjs")
 const userModel = require("../models/user.model")
+const emailVerificationModel = require("../models/email-verification.model")
+const emailService = require("../services/email.service")
 const jwt = require("jsonwebtoken")
 const tokenBlackListModel = require("../models/blacklist.model")
+
+const OTP_EXPIRATION_MINUTES = 10
+const MAX_OTP_ATTEMPTS = 5
+const OTP_RESPONSE_MESSAGE = "If the supplied details are eligible, a verification code has been sent."
 
 function getTokenCookieOptions(){
     const isProduction = process.env.NODE_ENV === "production"
@@ -30,149 +38,155 @@ function issueSessionCookie(user, res){
     })
 }
 
-class GoogleVerificationUnavailableError extends Error {
-    constructor(message, options){
-        super(message, options)
-        this.name = "GoogleVerificationUnavailableError"
+function normalizeEmail(value){
+    if(typeof value !== "string"){
+        return null
+    }
+    const email = value.trim().toLowerCase()
+    if(email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        return null
+    }
+    return email
+}
+
+function validatePassword(value){
+    return typeof value === "string" &&
+        Buffer.byteLength(value, "utf8") >= 8 &&
+        Buffer.byteLength(value, "utf8") <= 72
+}
+
+async function createEmailVerification({email, purpose, passwordHash}){
+    const otp = crypto.randomInt(0, 1_000_000).toString().padStart(6, "0")
+    const otpHash = await bcrypt.hash(otp, 10)
+    const expiresAt = new Date(Date.now() + OTP_EXPIRATION_MINUTES * 60 * 1000)
+
+    await emailVerificationModel.findOneAndUpdate(
+        {email, purpose},
+        {$set:{otpHash, passwordHash, attempts:0, expiresAt}},
+        {upsert:true, new:true, runValidators:true}
+    )
+
+    try{
+        await emailService.sendVerificationCode(email, otp)
+    } catch(error){
+        await emailVerificationModel.deleteOne({email, purpose, otpHash})
+        throw error
     }
 }
 
-async function verifyGoogleCredential(credential){
-    if(typeof credential !== "string" || credential.length > 8192){
-        return null
-    }
-
-    const clientId = process.env.GOOGLE_CLIENT_ID
-    if(!clientId){
-        throw new Error("GOOGLE_CLIENT_ID is not configured")
-    }
-
-    const url = new URL("https://oauth2.googleapis.com/tokeninfo")
-    url.searchParams.set("id_token", credential)
-    let response
-    try{
-        response = await fetch(url, {signal:AbortSignal.timeout(5000)})
-    } catch(error){
-        throw new GoogleVerificationUnavailableError("Unable to reach Google's token verification service", {cause:error})
-    }
-    if(!response.ok){
-        if(response.status === 400 || response.status === 401){
-            return null
-        }
-        throw new GoogleVerificationUnavailableError(
-            `Google token verification failed with status ${response.status}`,
-        )
-    }
-
-    let claims
-    try{
-        claims = await response.json()
-    } catch(error){
-        throw new GoogleVerificationUnavailableError("Google returned an invalid token verification response", {
-            cause:error,
+async function signupController(req, res){
+    const email = normalizeEmail(req.body?.email)
+    const password = req.body?.password
+    const confirmPassword = req.body?.confirmPassword
+    if(!email || !validatePassword(password)){
+        return res.status(400).json({
+            message:"Enter a valid email address and a password between 8 and 72 bytes."
         })
     }
-    const expiration = Number(claims.exp)
-    if(
-        claims.aud !== clientId ||
-        !["accounts.google.com", "https://accounts.google.com"].includes(claims.iss) ||
-        !claims.sub ||
-        !claims.email ||
-        !(claims.email_verified === true || claims.email_verified === "true") ||
-        !Number.isFinite(expiration) ||
-        expiration <= Date.now() / 1000
-    ){
-        return null
+    if(typeof confirmPassword !== "string" || password !== confirmPassword){
+        return res.status(400).json({message:"Passwords do not match."})
     }
 
-    return claims
+    const existingAccount = await userModel.exists({email})
+    if(existingAccount){
+        return res.status(409).json({message:"An account already exists with this email address."})
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12)
+    await createEmailVerification({email, purpose:"signup", passwordHash})
+    return res.status(202).json({message:OTP_RESPONSE_MESSAGE})
 }
 
-function createUsernameBase(name, email){
-    const nameFromEmail = email.split("@")[0]
-    return (name || nameFromEmail)
-        .trim()
+async function loginController(req, res){
+    const email = normalizeEmail(req.body?.email)
+    const password = req.body?.password
+    if(!email || typeof password !== "string" || password.length === 0 || Buffer.byteLength(password, "utf8") > 72){
+        return res.status(400).json({message:"Enter a valid email address and password."})
+    }
+
+    const user = await userModel.findOne({email}).select("+password")
+    if(!user){
+        return res.status(404).json({message:"No account exists with this email address. Please create an account."})
+    }
+    if(!user.password){
+        return res.status(401).json({message:"This account does not have a password set. Please contact support."})
+    }
+    if(!await bcrypt.compare(password, user.password)){
+        return res.status(401).json({message:"The email or password is incorrect."})
+    }
+
+    await createEmailVerification({email, purpose:"login"})
+    return res.status(202).json({message:OTP_RESPONSE_MESSAGE})
+}
+
+function createUsernameBase(email){
+    return email.split("@")[0]
         .toLowerCase()
         .replace(/[^a-z0-9._-]/g, "")
         .slice(0, 24) || "user"
 }
 
-async function googleLoginController(req,res){
-    if(!process.env.JWT_SECRET){
-        return res.status(503).json({
-            message:"Sign-in is temporarily unavailable. Please try again later."
-        })
+async function createUser(verification){
+    const existingAccount = await userModel.exists({email:verification.email})
+    if(existingAccount){
+        const error = new Error("An account already exists with this email address.")
+        error.statusCode = 409
+        throw error
     }
 
-    if(!process.env.GOOGLE_CLIENT_ID){
-        return res.status(503).json({message:"Google sign-in is not configured on the server."})
+    const usernameBase = createUsernameBase(verification.email)
+    const usernameExists = await userModel.exists({username:usernameBase})
+    const username = usernameExists
+        ? `${usernameBase.slice(0, 15)}-${crypto.randomBytes(4).toString("hex")}`
+        : usernameBase
+
+    return userModel.create({
+        username,
+        email:verification.email,
+        password:verification.passwordHash,
+    })
+}
+
+async function verifyOtpController(req, res){
+    const email = normalizeEmail(req.body?.email)
+    const {otp, purpose} = req.body || {}
+    if(!email || typeof otp !== "string" || !/^\d{6}$/.test(otp) || !["signup", "login"].includes(purpose)){
+        return res.status(400).json({message:"Enter a valid email, verification code, and purpose."})
     }
 
-    let claims
-    try{
-        claims = await verifyGoogleCredential(req.body?.credential)
-    } catch(error){
-        if(!(error instanceof GoogleVerificationUnavailableError)){
-            throw error
+    const verification = await emailVerificationModel.findOneAndUpdate(
+        {email, purpose, expiresAt:{$gt:new Date()}, attempts:{$lt:MAX_OTP_ATTEMPTS}},
+        {$inc:{attempts:1}},
+        {new:true}
+    ).select("+passwordHash")
+    if(!verification || !await bcrypt.compare(otp, verification.otpHash)){
+        return res.status(400).json({message:"The verification code is invalid or has expired."})
+    }
+
+    const consumed = await emailVerificationModel.deleteOne({
+        _id:verification._id,
+        attempts:verification.attempts,
+    })
+    if(consumed.deletedCount !== 1){
+        return res.status(400).json({message:"The verification code is invalid or has expired."})
+    }
+
+    let user
+    if(purpose === "signup"){
+        if(!verification.passwordHash){
+            return res.status(400).json({message:"The signup verification has expired. Please start again."})
         }
-        console.error("Google token verification service is unavailable", error)
-        return res.status(503).json({message:"Google sign-in is temporarily unavailable. Please try again."})
-    }
-
-    if(!claims){
-        return res.status(401).json({message:"Google sign-in could not be verified. Please try again."})
-    }
-
-    let user = await userModel.findOne({googleId:claims.sub})
-    let isNewUser = false
-
-    if(!user){
-        user = await userModel.findOne({email:claims.email})
-        if(user){
-            if(user.googleId && user.googleId !== claims.sub){
-                return res.status(409).json({
-                    message:"This email address is linked to a different Google account."
-                })
-            }
-            user.googleId = claims.sub
-            try{
-                await user.save()
-            } catch(error){
-                if(error.code === 11000){
-                    return res.status(409).json({
-                        message:"This Google account is already linked to another user."
-                    })
-                }
-                throw error
-            }
-        } else {
-            const usernameBase = createUsernameBase(claims.name, claims.email)
-            const usernameExists = await userModel.exists({username:usernameBase})
-            const username = usernameExists
-                ? `${usernameBase.slice(0, 15)}-${claims.sub.slice(-8)}`
-                : usernameBase
-
-            try{
-                user = await userModel.create({
-                    username,
-                    email:claims.email,
-                    googleId:claims.sub,
-                })
-            } catch(error){
-                if(error.code === 11000){
-                    return res.status(409).json({
-                        message:"An account already exists with these details. Please try signing in again."
-                    })
-                }
-                throw error
-            }
-            isNewUser = true
+        user = await createUser(verification)
+    } else {
+        user = await userModel.findOne({email})
+        if(!user){
+            return res.status(401).json({message:"The account could not be found. Please sign in again."})
         }
     }
 
     issueSessionCookie(user, res)
-    return res.status(isNewUser ? 201 : 200).json({
-        message:isNewUser ? "User registered successfully" : "User logged in successfully",
+    return res.status(purpose === "signup" ? 201 : 200).json({
+        message:purpose === "signup" ? "User registered successfully" : "User logged in successfully",
         user:{
             id:user._id,
             username:user.username,
@@ -192,11 +206,6 @@ async function logoutUserController(req,res){
     })
 }
 
-/**
- * @name getMeController
- * @description get me current logged in user details
- * @access private
- */
 async function getMeController(req,res){
     const user = await userModel.findById(req.user.id)
     if(!user){
@@ -215,9 +224,10 @@ async function getMeController(req,res){
     })
 }
 
-
 module.exports = {
-    googleLoginController,
+    signupController,
+    loginController,
+    verifyOtpController,
     logoutUserController,
     getMeController
 }

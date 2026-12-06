@@ -1,24 +1,10 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import "../auth.form.scss"
 import { useAuth } from '../hooks/useAuth'
-import GoogleSignInButton from '../components/GoogleSignInButton'
-import { getErrorMessage } from '../../../lib/error-message'
+import EmailOtpForm from '../components/EmailOtpForm'
 
 const Login = () => {
-    const { loading, sessionError, handleGoogleLogin } = useAuth()
-    const navigate = useNavigate()
-    const [error, setError] = useState("")
-
-    const handleGoogleSuccess = async (credential) => {
-        setError("")
-        try {
-            await handleGoogleLogin(credential)
-            navigate("/")
-        } catch (err) {
-            setError(getErrorMessage(err, "Unable to sign in with Google. Please try again."))
-        }
-    }
+    const { loading, sessionError } = useAuth()
 
     if (loading) {
         return (
@@ -42,13 +28,7 @@ const Login = () => {
                     <p>Sign in to pick up where your preparation left off.</p>
                 </div>
 
-                <div className="auth-form">
-                    {(error || sessionError) && <p className="auth-error" role="alert">{error || sessionError}</p>}
-                    <GoogleSignInButton
-                        onSuccess={handleGoogleSuccess}
-                        onError={setError}
-                    />
-                </div>
+                <EmailOtpForm mode="login" sessionError={sessionError} />
 
                 <p className="auth-switch">New to intervyoo? <Link to={"/register"}>Create an account</Link></p>
             </div>

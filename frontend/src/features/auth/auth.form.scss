@@ -115,11 +115,23 @@
     text-align: center;
   }
 
-  .auth-google-button {
-    width: 100%;
-    min-height: 40px;
-    display: flex;
-    justify-content: center;
+  .auth-notice,
+  .auth-otp-help,
+  .auth-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  .auth-notice {
+    color: var(--heading);
+  }
+
+  .auth-otp-help strong {
+    color: var(--heading);
+    overflow-wrap: anywhere;
   }
 
   .input-group {
@@ -172,6 +184,29 @@
 
     &:hover span {
       transform: translate(2px, -2px);
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+  }
+
+  .auth-text-button {
+    align-self: center;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.76rem;
+
+    &:hover:not(:disabled) {
+      color: var(--accent);
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.6;
     }
   }
 }

@@ -1,24 +1,10 @@
-import { useState } from 'react'
-import { useNavigate, Link } from 'react-router'
+import { Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
 import "../auth.form.scss"
-import GoogleSignInButton from '../components/GoogleSignInButton'
-import { getErrorMessage } from '../../../lib/error-message'
+import EmailOtpForm from '../components/EmailOtpForm'
 
 const Register = () => {
-    const navigate = useNavigate()
-    const [error, setError] = useState("")
-    const { loading, sessionError, handleGoogleLogin } = useAuth()
-
-    const handleGoogleSuccess = async (credential) => {
-        setError("")
-        try {
-            await handleGoogleLogin(credential)
-            navigate("/")
-        } catch (err) {
-            setError(getErrorMessage(err, "Unable to create your account with Google. Please try again."))
-        }
-    }
+    const { loading, sessionError } = useAuth()
 
     if (loading) {
         return (
@@ -42,13 +28,7 @@ const Register = () => {
                     <p>Create an account and make your next interview count.</p>
                 </div>
 
-                <div className="auth-form">
-                    {(error || sessionError) && <p className="auth-error" role="alert">{error || sessionError}</p>}
-                    <GoogleSignInButton
-                        onSuccess={handleGoogleSuccess}
-                        onError={setError}
-                    />
-                </div>
+                <EmailOtpForm mode="signup" sessionError={sessionError} />
 
                 <p className="auth-switch">Already have an account? <Link to={"/login"}>Sign in</Link></p>
             </div>
