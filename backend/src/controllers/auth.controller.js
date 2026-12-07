@@ -11,11 +11,10 @@ const MAX_OTP_ATTEMPTS = 5
 const OTP_RESPONSE_MESSAGE = "If the supplied details are eligible, a verification code has been sent."
 
 function getTokenCookieOptions(){
-    const isProduction = process.env.NODE_ENV === "production"
     return {
         httpOnly:true,
-        sameSite:isProduction ? "none" : "lax",
-        secure:isProduction,
+        sameSite:"none",
+        secure:true,
     }
 }
 
