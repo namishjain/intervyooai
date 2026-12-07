@@ -5,8 +5,8 @@
 Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to the backend origin
 when it is not running at `http://localhost:3000`. The frontend sends email and
 password credentials to the backend, then verifies the emailed one-time code.
-Configure the backend SMTP host, port, security mode, username, and password
-for your mail provider, plus a verified `EMAIL_FROM` sender.
+Configure the backend with `BREVO_API_KEY` and a verified `BREVO_SENDER_EMAIL`.
+`BREVO_SENDER_NAME` is optional.
 Restart Vite after changing environment values.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

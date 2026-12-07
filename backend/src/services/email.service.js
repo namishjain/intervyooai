@@ -1,50 +1,43 @@
-const nodemailer = require("nodemailer")
-
-function getSmtpConfig(){
-    const port = Number(process.env.SMTP_PORT)
-    const secureValue = process.env.SMTP_SECURE
-    if(
-        !process.env.SMTP_HOST ||
-        !Number.isInteger(port) ||
-        port < 1 ||
-        port > 65535 ||
-        !process.env.SMTP_USER ||
-        !process.env.SMTP_PASSWORD ||
-        !process.env.EMAIL_FROM ||
-        !["true", "false"].includes(secureValue)
-    ){
-        const error = new Error("SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASSWORD, and EMAIL_FROM must be configured")
+function getBrevoConfig(){
+    if(!process.env.BREVO_API_KEY || !process.env.BREVO_SENDER_EMAIL){
+        const error = new Error("BREVO_API_KEY and BREVO_SENDER_EMAIL must be configured")
         error.statusCode = 503
         error.userMessage = "Email verification is temporarily unavailable. Please try again later."
         throw error
     }
 
     return {
-        host:process.env.SMTP_HOST,
-        port,
-        secure:secureValue === "true",
-        requireTLS:secureValue === "false",
-        auth:{
-            user:process.env.SMTP_USER,
-            pass:process.env.SMTP_PASSWORD,
-        },
-        connectionTimeout:10000,
-        greetingTimeout:10000,
-        socketTimeout:10000,
-        tls:{minVersion:"TLSv1.2"},
+        apiKey:process.env.BREVO_API_KEY,
+        senderEmail:process.env.BREVO_SENDER_EMAIL,
+        senderName:process.env.BREVO_SENDER_NAME,
     }
 }
 
 async function sendVerificationCode(email, otp){
-    const smtpConfig = getSmtpConfig()
+    const config = getBrevoConfig()
     try{
-        const transporter = nodemailer.createTransport(smtpConfig)
-        await transporter.sendMail({
-            from:process.env.EMAIL_FROM,
-            to:email,
-            subject:"Your Intervyoo verification code",
-            text:`Your Intervyoo verification code is ${otp}. It expires in 10 minutes.`,
+        const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+            method:"POST",
+            headers:{
+                "api-key":config.apiKey,
+                "content-type":"application/json",
+            },
+            body:JSON.stringify({
+                sender:{
+                    email:config.senderEmail,
+                    ...(config.senderName ? {name:config.senderName} : {}),
+                },
+                to:[{email}],
+                subject:"Your Intervyoo verification code",
+                textContent:`Your Intervyoo verification code is ${otp}. It expires in 10 minutes.`,
+            }),
+            signal:AbortSignal.timeout(10000),
         })
+
+        if(!response.ok){
+            const responseBody = await response.text()
+            throw new Error(`Brevo API request failed with status ${response.status}: ${responseBody}`)
+        }
     } catch(error){
         const serviceError = new Error("Unable to deliver email verification code", {cause:error})
         serviceError.statusCode = 503
