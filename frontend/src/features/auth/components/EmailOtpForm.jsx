@@ -178,7 +178,7 @@ const EmailOtpForm = ({ mode, sessionError }) => {
                         />
                     </div>
                     <button className="button primary-button" type="submit" disabled={busy}>
-                        {busy ? "Verifying..." : "Verify and sign in"}
+                        {busy ? "Verifying..." : "Verify and create account"}
                         <span aria-hidden="true">↗</span>
                     </button>
                     <button className="auth-text-button" type="button" onClick={handleResend} disabled={busy}>
