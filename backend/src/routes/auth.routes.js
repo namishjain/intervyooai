@@ -13,14 +13,14 @@ authRouter.post("/signup", authController.signupController)
 
 /**
  * @route POST /api/auth/login
- * @description Verify password and send an email verification code
+ * @description Verify password and create a session
  * @access Public
  */
 authRouter.post("/login", authController.loginController)
 
 /**
  * @route POST /api/auth/verify-otp
- * @description Verify an email code and create a session
+ * @description Verify a signup email code and create an account
  * @access Public
  */
 authRouter.post("/verify-otp", authController.verifyOtpController)

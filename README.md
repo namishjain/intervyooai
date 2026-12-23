@@ -39,7 +39,7 @@ Set the following values in `backend/.env`:
 | `BREVO_SENDER_NAME` | Optional sender name, for example `Intervyoo` |
 | `FRONTEND_ORIGIN` | `http://localhost:5173` |
 
-The backend exposes `POST /api/auth/signup` with `{ "email": "...", "password": "...", "confirmPassword": "..." }` and `POST /api/auth/login` with `{ "email": "...", "password": "..." }`. Both start the OTP process after validating the account details; `POST /api/auth/verify-otp` accepts `{ "email": "...", "otp": "123456", "purpose": "signup" }` or `"login"` and sets the session cookie on success. Signup passwords must be 8–72 UTF-8 bytes and the confirmation must match.
+The backend exposes `POST /api/auth/signup` with `{ "email": "...", "password": "...", "confirmPassword": "..." }` and `POST /api/auth/login` with `{ "email": "...", "password": "..." }`. Signup sends an email verification code; `POST /api/auth/verify-otp` accepts `{ "email": "...", "otp": "123456", "purpose": "signup" }` and creates the account. Login verifies the password and creates a session directly. Signup passwords must be 8–72 UTF-8 bytes and the confirmation must match.
 
 ### 2. Install dependencies
 

@@ -14,6 +14,16 @@ export const useAuth = ()=>{
         return mode === "signup" ? signup(credentials) : login(credentials)
     }
 
+    const loginWithPassword = async (credentials) => {
+        setSessionError("")
+        const data = await login(credentials)
+        if (!data?.user) {
+            throw new Error("The server returned invalid account information.")
+        }
+        setUser(data.user)
+        return data
+    }
+
     const verifyEmailOtp = async (verification) => {
         const data = await verifyOtp(verification)
         if (!data?.user) {
@@ -29,5 +39,5 @@ export const useAuth = ()=>{
         setUser(null)
     }
 
-    return {user,loading,sessionError,startEmailAuth,verifyEmailOtp,handleLogout}
+    return {user,loading,sessionError,startEmailAuth,loginWithPassword,verifyEmailOtp,handleLogout}
 }

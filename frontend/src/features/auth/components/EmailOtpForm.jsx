@@ -5,7 +5,7 @@ import { useAuth } from "../hooks/useAuth"
 
 const EmailOtpForm = ({ mode, sessionError }) => {
     const navigate = useNavigate()
-    const { startEmailAuth, verifyEmailOtp } = useAuth()
+    const { startEmailAuth, loginWithPassword, verifyEmailOtp } = useAuth()
     const [stage, setStage] = useState("credentials")
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
@@ -41,6 +41,7 @@ const EmailOtpForm = ({ mode, sessionError }) => {
 
     const handleCredentialsSubmit = async (event) => {
         event.preventDefault()
+        setError("")
         const passwordBytes = new TextEncoder().encode(password).length
         if (passwordBytes > 72) {
             setError("Your password must be no more than 72 UTF-8 bytes.")
@@ -50,7 +51,20 @@ const EmailOtpForm = ({ mode, sessionError }) => {
             setError("Passwords do not match.")
             return
         }
-        await requestOtp()
+        if (isSignup) {
+            await requestOtp()
+            return
+        }
+
+        setBusy(true)
+        try {
+            await loginWithPassword({ email, password })
+            navigate("/")
+        } catch (loginError) {
+            setError(getErrorMessage(loginError, "Unable to sign in. Please try again."))
+        } finally {
+            setBusy(false)
+        }
     }
 
     const handleOtpSubmit = async (event) => {
@@ -136,7 +150,9 @@ const EmailOtpForm = ({ mode, sessionError }) => {
                         </>
                     )}
                     <button className="button primary-button" type="submit" disabled={busy}>
-                        {busy ? "Sending code..." : "Continue with email"}
+                        {busy
+                            ? (isSignup ? "Sending code..." : "Signing in...")
+                            : (isSignup ? "Continue with email" : "Sign in")}
                         <span aria-hidden="true">↗</span>
                     </button>
                 </>

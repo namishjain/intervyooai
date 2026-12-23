@@ -114,8 +114,15 @@ async function loginController(req, res){
         return res.status(401).json({message:"The email or password is incorrect."})
     }
 
-    await createEmailVerification({email, purpose:"login"})
-    return res.status(202).json({message:OTP_RESPONSE_MESSAGE})
+    issueSessionCookie(user, res)
+    return res.status(200).json({
+        message:"User logged in successfully",
+        user:{
+            id:user._id,
+            username:user.username,
+            email:user.email,
+        }
+    })
 }
 
 function createUsernameBase(email){
@@ -149,7 +156,7 @@ async function createUser(verification){
 async function verifyOtpController(req, res){
     const email = normalizeEmail(req.body?.email)
     const {otp, purpose} = req.body || {}
-    if(!email || typeof otp !== "string" || !/^\d{6}$/.test(otp) || !["signup", "login"].includes(purpose)){
+    if(!email || typeof otp !== "string" || !/^\d{6}$/.test(otp) || purpose !== "signup"){
         return res.status(400).json({message:"Enter a valid email, verification code, and purpose."})
     }
 
@@ -170,22 +177,14 @@ async function verifyOtpController(req, res){
         return res.status(400).json({message:"The verification code is invalid or has expired."})
     }
 
-    let user
-    if(purpose === "signup"){
-        if(!verification.passwordHash){
-            return res.status(400).json({message:"The signup verification has expired. Please start again."})
-        }
-        user = await createUser(verification)
-    } else {
-        user = await userModel.findOne({email})
-        if(!user){
-            return res.status(401).json({message:"The account could not be found. Please sign in again."})
-        }
+    if(!verification.passwordHash){
+        return res.status(400).json({message:"The signup verification has expired. Please start again."})
     }
+    const user = await createUser(verification)
 
     issueSessionCookie(user, res)
-    return res.status(purpose === "signup" ? 201 : 200).json({
-        message:purpose === "signup" ? "User registered successfully" : "User logged in successfully",
+    return res.status(201).json({
+        message:"User registered successfully",
         user:{
             id:user._id,
             username:user.username,

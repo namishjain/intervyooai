@@ -9,7 +9,7 @@ const emailVerificationSchema = new mongoose.Schema({
     },
     purpose:{
         type:String,
-        enum:["signup", "login"],
+        enum:["signup"],
         required:true,
     },
     otpHash:{
