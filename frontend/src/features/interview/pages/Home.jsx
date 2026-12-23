@@ -66,7 +66,6 @@ const Home = () => {
         </Link>
         <div className="home-header-actions">
           <div className="header-note">
-            <span className="status-dot" aria-hidden="true" />
             AI-powered interview prep
           </div>
           <button
@@ -80,6 +79,7 @@ const Home = () => {
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M10 17l5-5-5-5m5 5H3m9-9h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" />
             </svg>
+            <span>Sign out</span>
           </button>
         </div>
       </header>
@@ -87,7 +87,7 @@ const Home = () => {
 
       <section className="home-content" aria-labelledby="home-title">
         <div className="home-intro">
-          <p className="eyebrow"><span>01</span> YOUR NEXT INTERVIEW STARTS HERE</p>
+          <p className="eyebrow"><span>01</span> Your next interview starts here</p>
           <h1 id="home-title">Show them what<br />you’re <span>made of.</span></h1>
           <p className="intro-copy">
             Add a role and a little about yourself. We’ll help you prepare with a
@@ -136,7 +136,7 @@ const Home = () => {
               </label>
               <input
                 ref={resumeInputRef}
-                hidden
+                className="resume-input"
                 type="file"
                 name="resume"
                 id="resume"
@@ -182,7 +182,7 @@ const Home = () => {
             <div>
               <h2 id="reports-title">Your interview reports</h2>
             </div>
-            <span className="reports-count">{reports.length} {reports.length === 1 ? 'REPORT' : 'REPORTS'}</span>
+            <span className="reports-count">{reports.length} {reports.length === 1 ? 'report' : 'reports'}</span>
           </div>
 
           {reportsError ? (

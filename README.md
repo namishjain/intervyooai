@@ -89,6 +89,16 @@ npm run dev
 
 Open the Vite URL shown in the terminal (normally `http://localhost:5173`).
 
+## Run with Docker Compose
+
+First configure `backend/.env` as described above. From the repository root, build and start both services:
+
+```sh
+docker compose up --build
+```
+
+Open `http://localhost:5173` for the frontend. The backend API is available at `http://localhost:3001` (mapped to port `3000` inside its container). Stop both services with `Ctrl+C`, or run `docker compose down` from another terminal.
+
 ## Useful frontend commands
 
 Run these from the `frontend` directory:
@@ -102,7 +112,7 @@ npm run build
 
 - **MongoDB connection fails:** verify `MONGO_URI` and confirm your MongoDB network access rules allow your machine to connect.
 - **Email verification is unavailable:** check `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, and that the sender address is verified in Brevo.
-- **API requests fail or return CORS errors:** keep `FRONTEND_ORIGIN` set to the exact frontend origin (`http://localhost:5173`) and `VITE_API_BASE_URL` set to `http://localhost:3000`.
+- **API requests fail or return CORS errors:** for Docker Compose, keep `FRONTEND_ORIGIN` set to the exact frontend origin (`http://localhost:5173`) and `VITE_API_BASE_URL` set to `http://localhost:3001`. For local development, use `http://localhost:3000`.
 - **Changes to frontend environment variables have no effect:** restart Vite after editing `frontend/.env`.
 
 Do not commit `.env` files or put server secrets in frontend variables. Only variables prefixed with `VITE_` are intended for the browser and are visible to users.

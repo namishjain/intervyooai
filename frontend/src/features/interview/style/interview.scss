@@ -1,30 +1,52 @@
 .interview-page {
+  width: min(100%, 1600px);
   min-height: 100vh;
-  padding: 0 clamp(1rem, 4vw, 3.5rem) 2rem;
-  color: var(--heading);
+  margin: 0 auto;
+  padding: 0 var(--space-12) var(--space-8);
+  background: var(--color-canvas);
+  color: var(--color-text);
 }
 
 .interview-error {
-  margin: clamp(3rem, 12vh, 7rem) auto 1rem;
-  color: #ff8e8e;
-  text-align: center;
+  width: min(100%, 720px);
+  margin: var(--space-16) auto var(--space-4);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-left: 4px solid var(--color-black);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-black);
+  font-size: var(--font-size-16);
+  line-height: 1.5;
+
+  &::before {
+    content: "! ";
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+.interview-page > a {
+  color: var(--color-black);
+  font-size: var(--font-size-14);
+  text-underline-offset: 3px;
 }
 
 .interview-page[aria-live="polite"] > p:not([role="alert"]) {
   width: fit-content;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin: clamp(4rem, 16vh, 10rem) auto 0;
-  color: var(--muted);
+  gap: var(--space-3);
+  margin: var(--space-16) auto 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-16);
   animation: loading-pulse 1.5s ease-in-out infinite;
 
   &::before {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     flex: 0 0 auto;
-    border: 2px solid var(--line-strong);
-    border-top-color: var(--accent);
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-black);
     border-radius: 50%;
     content: "";
     animation: loading-spin 0.8s linear infinite;
@@ -33,37 +55,38 @@
 
 .interview-header {
   width: 100%;
-  min-height: 74px;
+  min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--line);
+  gap: var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .interview-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  color: var(--heading);
-  font-size: 1rem;
-  font-weight: 750;
-  letter-spacing: -0.06em;
+  gap: var(--space-3);
+  color: var(--color-black);
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.04em;
   text-decoration: none;
 
   > span:last-child > span {
-    color: var(--accent);
+    color: var(--color-black);
   }
 }
 
 .interview-brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 9px;
-  background: var(--accent);
-  color: white;
-  font-size: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-black);
+  color: var(--color-white);
+  font-size: var(--font-size-20);
   font-style: italic;
   letter-spacing: -0.08em;
 }
@@ -71,257 +94,237 @@
 .interview-header-meta {
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 3vw, 2rem);
+  gap: var(--space-6);
 }
 
 .interview-status {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  color: var(--muted);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-14);
 
   span {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #72d5a2;
-    box-shadow: 0 0 10px rgb(114 213 162 / 50%);
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border: var(--border-width) solid var(--color-black);
+    border-radius: var(--radius-control);
+    color: var(--color-black);
+    font-weight: var(--font-weight-bold);
   }
 }
 
 .interview-back-link {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  color: var(--muted);
-  font-size: 0.72rem;
-  text-decoration: none;
-  transition: color 160ms ease;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-black);
+  font-size: var(--font-size-14);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: background-color var(--motion-feedback) ease;
 
   &:hover {
-    color: var(--heading);
-  }
-
-  span {
-    color: var(--accent);
+    background: var(--color-gray-100);
   }
 }
 
 .interview-layout {
   width: 100%;
   max-width: 1500px;
-  min-height: calc(100vh - 75px);
+  min-height: calc(100vh - 73px);
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr) 255px;
-  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  grid-template-columns: minmax(170px, 220px) minmax(0, 1fr) minmax(190px, 250px);
+  gap: var(--space-8);
   margin: 0 auto;
 }
 
 .interview-nav {
-  min-height: calc(100vh - 75px);
+  min-height: calc(100vh - 73px);
   display: flex;
   flex-direction: column;
-  padding: 2.2rem 0 1.25rem;
-  border-right: 1px solid var(--line);
+  padding: var(--space-8) var(--space-4) var(--space-6) 0;
+  border-right: var(--border-width) solid var(--color-border);
 }
 
 .interview-nav-intro {
-  margin-bottom: 2.5rem;
+  margin-bottom: var(--space-8);
 
   h1 {
-    margin: 0.65rem 0 0;
-    color: var(--heading);
-    font-size: 1.55rem;
-    font-weight: 650;
-    line-height: 1.12;
-    letter-spacing: -0.06em;
+    margin: var(--space-3) 0 0;
+    color: var(--color-black);
+    font-size: var(--font-size-28);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
   }
 }
 
-.interview-overline {
-  color: var(--muted);
-  font-size: 0.59rem;
-  font-weight: 750;
-  letter-spacing: 0.15em;
+.interview-overline,
+.interview-nav-label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
 }
 
 .interview-nav-label {
-  margin-bottom: 0.6rem;
-  color: var(--muted);
-  font-size: 0.57rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  margin-bottom: var(--space-2);
 }
 
 .interview-section-nav {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  padding-right: 1rem;
+  gap: var(--space-1);
 }
 
 .interview-nav-button {
-  min-height: 43px;
+  min-height: 44px;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.6rem 0.65rem;
-  border: 1px solid transparent;
-  border-radius: 10px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-control);
   background: transparent;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   cursor: pointer;
-  font-size: 0.76rem;
+  font-size: var(--font-size-14);
   text-align: left;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+  transition: color var(--motion-feedback) ease, background-color var(--motion-feedback) ease, border-color var(--motion-feedback) ease;
 
   &:hover {
-    color: var(--heading);
-    background: var(--surface);
+    background: var(--color-gray-100);
+    color: var(--color-black);
   }
 
   &.is-active {
-    border-color: var(--accent-border);
-    background: var(--accent-wash);
-    color: var(--heading);
-  }
-
-  &.is-active .interview-nav-icon {
-    color: var(--accent);
+    border-color: var(--color-black);
+    background: var(--color-gray-100);
+    color: var(--color-black);
+    font-weight: var(--font-weight-medium);
   }
 }
 
 .interview-nav-icon {
   width: 20px;
-  color: var(--muted);
-  font-size: 1rem;
+  flex: 0 0 auto;
+  color: var(--color-black);
+  font-size: var(--font-size-16);
   text-align: center;
 }
 
 .interview-nav-count,
 .interview-nav-day {
   margin-left: auto;
-  color: var(--muted);
-  font-size: 0.62rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-12);
   font-variant-numeric: tabular-nums;
-}
-
-.interview-nav-day {
-  font-size: 0.52rem;
-  letter-spacing: 0.04em;
 }
 
 .interview-nav-tip {
   display: flex;
-  gap: 0.7rem;
-  margin: auto 1rem 0 0;
-  padding: 0.85rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: linear-gradient(145deg, var(--surface-raised), var(--surface));
-  color: var(--muted);
-  font-size: 0.65rem;
-  line-height: 1.55;
+  gap: var(--space-3);
+  margin: auto 0 0;
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-14);
+  line-height: 1.5;
 
   > span {
-    color: var(--accent);
+    flex: 0 0 auto;
+    color: var(--color-black);
   }
 
   strong {
-    color: var(--heading);
-    font-weight: 600;
+    color: var(--color-black);
+    font-weight: var(--font-weight-medium);
   }
 }
 
 .interview-main {
   min-width: 0;
-  padding: 2.2rem 0 3rem;
+  padding: var(--space-8) 0 var(--space-12);
 }
 
 .interview-main-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 1.25rem;
-  margin-bottom: 1.5rem;
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
 
   h2 {
-    margin: 0.55rem 0 0;
-    color: var(--heading);
-    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
-    font-weight: 650;
-    letter-spacing: -0.055em;
+    margin: var(--space-2) 0 0;
+    color: var(--color-black);
+    font-size: var(--font-size-28);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
   }
 }
 
 .interview-main-description {
-  margin-top: 0.45rem;
-  color: var(--muted);
-  font-size: 0.73rem;
-  line-height: 1.6;
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-14);
+  line-height: 1.5;
 }
 
 .interview-score {
-  width: 83px;
-  height: 83px;
-  flex: 0 0 83px;
+  min-height: 88px;
+  flex: 0 0 130px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  border: 1px solid var(--accent-border);
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--accent-wash), transparent 72%);
+  padding-left: var(--space-6);
+  border-left: var(--border-width) solid var(--color-border);
 }
 
 .interview-score-value {
-  color: var(--heading);
-  font-size: 1.55rem;
-  font-weight: 700;
+  color: var(--color-black);
+  font-size: var(--font-size-40);
+  font-weight: var(--font-weight-bold);
   line-height: 1;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.04em;
 
   small {
-    margin-left: 1px;
-    color: var(--accent);
-    font-size: 0.72rem;
+    margin-left: var(--space-1);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-medium);
   }
 }
 
 .interview-score-caption {
-  margin-top: 0.35rem;
-  color: var(--muted);
-  font-size: 0.46rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
 }
 
 .interview-question-list,
 .interview-roadmap {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
 }
 
 .interview-question-card {
   min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: linear-gradient(145deg, var(--surface-raised), var(--surface));
-  box-shadow: 0 12px 35px rgb(0 0 0 / 12%);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .interview-question-summary {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  padding: clamp(1rem, 2vw, 1.35rem);
-  padding-right: 3.2rem;
-  border-radius: inherit;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-8) var(--space-6) 0;
   cursor: pointer;
   list-style: none;
 
@@ -330,86 +333,83 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--color-black);
     outline-offset: 3px;
   }
 }
 
 .question-number {
-  color: var(--accent);
-  font-size: 0.55rem;
-  font-weight: 750;
-  letter-spacing: 0.14em;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
 }
 
 .question-summary-text {
-  color: var(--heading);
-  font-size: 0.93rem;
-  font-weight: 600;
+  color: var(--color-black);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
   line-height: 1.5;
-  letter-spacing: -0.02em;
 }
 
 .question-chevron {
   position: absolute;
   top: 50%;
-  right: 1.35rem;
+  right: var(--space-2);
   width: 9px;
   height: 9px;
-  border-right: 1.5px solid var(--muted);
-  border-bottom: 1.5px solid var(--muted);
+  border-right: 1px solid var(--color-black);
+  border-bottom: 1px solid var(--color-black);
   transform: translateY(-70%) rotate(45deg);
-  transition: transform 160ms ease, border-color 160ms ease;
+  transition: transform var(--motion-feedback) ease;
 }
 
 .interview-question-card[open] .question-chevron {
-  border-color: var(--accent);
   transform: translateY(-25%) rotate(225deg);
 }
 
 .interview-question-details {
-  padding: 0 clamp(1rem, 2vw, 1.35rem) clamp(1rem, 2vw, 1.35rem);
+  padding: 0 0 var(--space-6);
 }
 
 .question-detail {
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
 
   p {
-    margin-top: 0.35rem;
-    color: var(--muted);
-    font-size: 0.71rem;
-    line-height: 1.65;
+    margin-top: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    line-height: 1.6;
   }
 }
 
 .question-detail-label {
-  color: var(--muted);
-  font-size: 0.52rem;
-  font-weight: 750;
-  letter-spacing: 0.12em;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
 }
 
 .question-answer {
   display: flex;
-  gap: 0.65rem;
-  margin-top: 0.8rem;
-  padding: 0.75rem;
-  border: 1px solid rgb(240 68 99 / 13%);
-  border-radius: 9px;
-  background: var(--accent-wash);
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-left: 4px solid var(--color-black);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
 
   .answer-mark {
     padding-top: 1px;
-    color: var(--accent);
-    font-size: 0.75rem;
+    color: var(--color-black);
+    font-size: var(--font-size-16);
   }
 
   p {
-    margin-top: 0.35rem;
-    color: var(--heading);
-    font-size: 0.7rem;
-    line-height: 1.65;
+    margin-top: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    line-height: 1.6;
   }
 }
 
@@ -418,176 +418,168 @@
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
   align-items: stretch;
-  gap: 0.85rem;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .roadmap-day:not(:last-child)::after {
   position: absolute;
-  top: 40px;
-  bottom: calc(-0.85rem - 1px);
+  top: 56px;
+  bottom: 0;
   left: 19px;
-  width: 1px;
-  background: linear-gradient(to bottom, var(--accent-border), var(--line));
+  width: var(--border-width);
+  background: var(--color-border);
   content: "";
 }
 
 .roadmap-marker {
   position: relative;
   z-index: 1;
-  width: 39px;
-  height: 39px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--accent-border);
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 0 0 4px #0b0a0c;
-  color: var(--accent);
-  font-size: 0.76rem;
-  font-weight: 750;
+  border: var(--border-width) solid var(--color-black);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-black);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }
 
 .roadmap-day-content {
   min-width: 0;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: linear-gradient(145deg, var(--surface-raised), var(--surface));
-  box-shadow: 0 12px 35px rgb(0 0 0 / 12%);
+  padding: var(--space-1) 0 var(--space-3);
 }
 
 .roadmap-day-label {
-  margin-bottom: 0.35rem;
-  color: var(--accent);
-  font-size: 0.54rem;
-  font-weight: 750;
-  letter-spacing: 0.05em;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
 }
 
 .roadmap-day-content h3 {
   margin: 0;
-  color: var(--heading);
-  font-size: 0.84rem;
-  font-weight: 600;
+  color: var(--color-black);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
   line-height: 1.5;
 }
 
 .roadmap-day-content ul {
   display: grid;
-  gap: 0.45rem;
-  margin: 0.7rem 0 0;
-  padding-left: 1rem;
-  color: var(--muted);
-  font-size: 0.7rem;
-  line-height: 1.55;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-14);
+  line-height: 1.5;
 
   li::marker {
-    color: var(--accent);
+    color: var(--color-black);
   }
 }
 
 .interview-skills {
   min-width: 0;
-  min-height: calc(100vh - 75px);
-  padding: 2.2rem 0 1.25rem 1.25rem;
-  border-left: 1px solid var(--line);
+  min-height: calc(100vh - 73px);
+  padding: var(--space-8) 0 var(--space-6) var(--space-6);
+  border-left: var(--border-width) solid var(--color-border);
 }
 
 .skills-heading {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 
   h2 {
-    margin: 0.55rem 0 0;
-    color: var(--heading);
-    font-size: 1.2rem;
-    font-weight: 650;
-    letter-spacing: -0.04em;
+    margin: var(--space-2) 0 0;
+    color: var(--color-black);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
   }
 
   > p:last-child {
-    margin-top: 0.4rem;
-    color: var(--muted);
-    font-size: 0.69rem;
-    line-height: 1.55;
+    margin-top: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    line-height: 1.5;
   }
 }
 
 .skill-gap-list {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
 }
 
 .skill-gap-card {
-  padding: 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: linear-gradient(145deg, var(--surface-raised), var(--surface));
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .skill-gap-topline {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 0.55rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
 .skill-gap-indicator {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.skill-gap-severity {
-  color: var(--muted);
-  font-size: 0.55rem;
-  font-weight: 650;
-  text-transform: capitalize;
-}
-
-.severity-low .skill-gap-indicator {
-  background: #e6ba65;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: var(--border-width) solid var(--color-black);
+  border-radius: var(--radius-control);
+  color: var(--color-black);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
 }
 
 .severity-high .skill-gap-indicator {
-  background: #f04463;
+  border-width: 2px;
+}
+
+.skill-gap-severity {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  text-transform: capitalize;
 }
 
 .skill-gap-card h3 {
   margin: 0;
-  color: var(--heading);
-  font-size: 0.73rem;
-  font-weight: 550;
+  color: var(--color-black);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
   line-height: 1.5;
 }
 
 .skills-footer {
   display: flex;
   align-items: flex-start;
-  gap: 0.55rem;
-  margin-top: 1rem;
-  padding: 0.75rem;
-  border-radius: 9px;
-  background: var(--accent-wash);
-  color: var(--muted);
-  font-size: 0.65rem;
-  line-height: 1.55;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-gray-500);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-14);
+  line-height: 1.5;
 
   span {
-    color: var(--accent);
+    color: var(--color-black);
   }
 }
 
 .interview-empty-state,
 .skill-gap-empty {
-  padding: 1rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  line-height: 1.6;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-gray-500);
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-14);
+  line-height: 1.5;
 }
 
 .sr-only {
@@ -600,32 +592,34 @@
   clip-path: inset(50%);
 }
 
-@media (max-width: 1050px) {
+@media (max-width: 1100px) {
   .interview-layout {
-    grid-template-columns: 175px minmax(0, 1fr);
+    grid-template-columns: minmax(160px, 180px) minmax(0, 1fr);
+    gap: var(--space-6);
   }
 
   .interview-skills {
     min-height: auto;
     grid-column: 2;
-    padding: 1.25rem 0 2rem;
-    border-top: 1px solid var(--line);
+    padding: var(--space-6) 0 var(--space-8);
+    border-top: var(--border-width) solid var(--color-border);
     border-left: 0;
   }
 
   .skill-gap-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
   }
 }
 
 @media (max-width: 680px) {
   .interview-page {
-    padding-inline: 1rem;
+    padding-inline: var(--space-4);
   }
 
   .interview-header {
-    min-height: 65px;
+    min-height: 64px;
   }
 
   .interview-status {
@@ -640,86 +634,105 @@
 
   .interview-nav {
     min-height: auto;
-    padding: 1.25rem 0 0.8rem;
+    padding: var(--space-6) 0;
     border-right: 0;
+    border-bottom: var(--border-width) solid var(--color-border);
   }
 
-  .interview-nav-intro,
-  .interview-nav-label,
-  .interview-nav-tip {
-    display: none;
+  .interview-nav-intro {
+    margin-bottom: var(--space-4);
+
+    h1 {
+      font-size: var(--font-size-20);
+    }
+
+  }
+
+  .interview-nav-label {
+    margin-bottom: var(--space-2);
   }
 
   .interview-section-nav {
-    flex-direction: row;
-    gap: 0.4rem;
-    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
   }
 
   .interview-nav-button {
-    min-height: 39px;
-    flex: 1;
-    justify-content: center;
-    gap: 0.35rem;
-    padding: 0.45rem 0.35rem;
-    font-size: 0.68rem;
+    min-height: 56px;
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-content: center;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    font-size: var(--font-size-12);
   }
 
   .interview-nav-icon {
-    width: auto;
-    font-size: 0.85rem;
+    grid-row: 1 / span 2;
+    width: 16px;
+    font-size: var(--font-size-14);
   }
 
   .interview-nav-count,
   .interview-nav-day {
-    display: none;
+    grid-column: 2;
+    justify-self: start;
+    margin-left: 0;
+  }
+
+  .interview-nav-tip {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
   }
 
   .interview-main {
-    padding: 1.5rem 0 1.25rem;
+    padding: var(--space-6) 0;
   }
 
   .interview-main-heading {
-    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+
+    h2 {
+      font-size: var(--font-size-20);
+    }
   }
 
   .interview-score {
-    width: 68px;
-    height: 68px;
-    flex-basis: 68px;
+    min-height: 68px;
+    flex-basis: 88px;
+    padding-left: var(--space-3);
   }
 
   .interview-score-value {
-    font-size: 1.25rem;
+    font-size: var(--font-size-28);
+  }
+
+  .interview-score-caption {
+    font-size: var(--font-size-12);
+  }
+
+  .interview-question-summary {
+    padding: var(--space-4) var(--space-8) var(--space-4) 0;
+  }
+
+  .interview-question-details {
+    padding-bottom: var(--space-4);
   }
 
   .interview-skills {
     grid-column: 1;
-    padding: 1.25rem 0 1.5rem;
-  }
-}
-
-@media (max-width: 420px) {
-  .interview-back-link {
-    font-size: 0.65rem;
+    padding: var(--space-6) 0 var(--space-4);
   }
 
   .skill-gap-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .roadmap-day {
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 0.65rem;
-  }
-
-  .roadmap-marker {
-    width: 35px;
-    height: 35px;
-  }
-
-  .roadmap-day:not(:last-child)::after {
-    top: 36px;
-    left: 17px;
+@media (prefers-reduced-motion: reduce) {
+  .interview-page[aria-live="polite"] > p:not([role="alert"]) {
+    animation: none;
   }
 }

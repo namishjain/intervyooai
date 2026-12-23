@@ -1,26 +1,66 @@
-.button{
-    border: none;
-    outline: none;
-    padding-inline: 1.5rem;
-    padding-block: 0.75rem;
-    border-radius: 0.7rem;
-    font-size: 0.83rem;
-    font-weight: 650;
+.button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-6);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-control);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--motion-feedback) ease, color var(--motion-feedback) ease, border-color var(--motion-feedback) ease;
 
-    transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    &:active:not(:disabled) {
+        transform: scale(0.98);
+    }
 
-    &.primary-button{
-        background-color: var(--accent);
-        cursor: pointer;
-        color: white;
+    &:disabled {
+        cursor: not-allowed;
+    }
 
-        &:hover {
-            background-color: var(--accent-hover);
-            box-shadow: 0 8px 24px rgb(240 68 99 / 20%);
+    &.primary-button {
+        background: var(--color-black);
+        color: var(--color-white);
+
+        &:hover:not(:disabled) {
+            background: var(--color-gray-700);
+        }
+
+        &:disabled {
+            background: var(--color-gray-100);
+            color: var(--color-text-muted);
         }
     }
 
-    &:active{
-        transform: scale(0.98);
+    &.secondary-button {
+        border-color: var(--color-black);
+        background: var(--color-white);
+        color: var(--color-black);
+
+        &:hover:not(:disabled) {
+            background: var(--color-gray-100);
+        }
+
+        &:disabled {
+            border-color: var(--color-border);
+            color: var(--color-text-muted);
+        }
+    }
+
+    &.tertiary-button {
+        background: transparent;
+        color: var(--color-black);
+
+        &:hover:not(:disabled) {
+            background: var(--color-gray-100);
+        }
+
+        &:disabled {
+            color: var(--color-text-muted);
+        }
     }
 }

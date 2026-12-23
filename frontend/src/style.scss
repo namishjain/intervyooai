@@ -1,45 +1,134 @@
 @use "./style/button.scss";
 
 :root {
-    --accent: #f04463;
-    --accent-hover: #ff5a76;
-    --accent-border: rgb(240 68 99 / 42%);
-    --accent-glow: rgb(240 68 99 / 50%);
-    --accent-wash: rgb(240 68 99 / 9%);
-    --heading: #f7f3f4;
-    --muted: #989096;
-    --line: rgb(255 255 255 / 8%);
-    --line-strong: rgb(255 255 255 / 17%);
-    --surface: #111014;
-    --surface-raised: #171519;
-    --surface-input: #0d0c0f;
+    --color-black: #000000;
+    --color-white: #FFFFFF;
+    --color-gray-50: #FAFAFA;
+    --color-gray-100: #F4F4F4;
+    --color-gray-200: #E5E5E5;
+    --color-gray-500: #737373;
+    --color-gray-700: #404040;
+
+    --color-canvas: var(--color-white);
+    --color-surface: var(--color-gray-50);
+    --color-surface-subtle: var(--color-gray-100);
+    --color-border: var(--color-gray-200);
+    --color-text: var(--color-black);
+    --color-text-secondary: var(--color-gray-700);
+    --color-text-muted: var(--color-gray-500);
+
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-size-12: 12px;
+    --font-size-14: 14px;
+    --font-size-16: 16px;
+    --font-size-20: 20px;
+    --font-size-28: 28px;
+    --font-size-40: 40px;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-bold: 700;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    --radius-control: 6px;
+    --border-width: 1px;
+    --motion-feedback: 180ms;
+    --shadow-overlay: 0 16px 40px rgb(0 0 0 / 16%);
+
+    --heading: var(--color-text);
+    --muted: var(--color-text-muted);
+    --line: var(--color-border);
+    --line-strong: var(--color-gray-500);
+    --surface: var(--color-canvas);
+    --surface-raised: var(--color-surface);
+    --surface-input: var(--color-white);
+    --accent: var(--color-black);
+    --accent-hover: var(--color-gray-700);
+    --accent-border: var(--color-gray-500);
+    --accent-glow: var(--color-gray-500);
+    --accent-wash: var(--color-gray-100);
 }
 
 * {
-    margin: 0%;
-    padding: 0%;
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
 }
 
 html {
     min-width: 320px;
     min-height: 100%;
-    background: #0b0a0c;
+    background: var(--color-canvas);
 }
 
 body {
     min-width: 320px;
     min-height: 100vh;
-    background:
-        radial-gradient(ellipse at 50% -25%, rgb(240 68 99 / 10%), transparent 48%),
-        #0b0a0c;
-    color: var(--heading);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    background: var(--color-canvas);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.5;
 }
 
 #root {
     width: 100%;
     min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: 3px;
+}
+
+.highlight {
+    color: var(--color-black);
+}
+
+#root > main:has(> h1):not(.home-page):not(.interview-page) {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    color: var(--color-text-secondary);
+
+    &::before {
+        width: 22px;
+        height: 22px;
+        flex: 0 0 auto;
+        border: 2px solid var(--color-border);
+        border-top-color: var(--color-black);
+        border-radius: 50%;
+        content: "";
+        animation: loading-spin 0.8s linear infinite;
+    }
+
+    h1 {
+        margin: 0;
+        color: var(--color-text);
+        font-size: var(--font-size-16);
+        animation: loading-pulse 1.4s ease-in-out infinite;
+    }
 }
 
 @keyframes loading-spin {
@@ -68,49 +157,6 @@ body {
     }
 }
 
-button,
-input,
-textarea {
-    font: inherit;
-}
-
-button:focus-visible,
-a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-}
-
-.highlight{
-    color: var(--accent);
-}
-
-#root > main:has(> h1):not(.home-page):not(.interview-page) {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.8rem;
-    color: var(--muted);
-
-    &::before {
-        width: 22px;
-        height: 22px;
-        flex: 0 0 auto;
-        border: 2px solid var(--line-strong);
-        border-top-color: var(--accent);
-        border-radius: 50%;
-        content: "";
-        animation: loading-spin 0.8s linear infinite;
-    }
-
-    h1 {
-        margin: 0;
-        color: var(--heading);
-        font-size: 1rem;
-        animation: loading-pulse 1.4s ease-in-out infinite;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -118,12 +164,6 @@ a:focus-visible {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;
-    }
-
-    .auth-loading::before,
-    .loading-screen::before,
-    .interview-page[aria-live="polite"] > p:not([role="alert"])::before,
-    #root > main:has(> h1):not(.home-page):not(.interview-page)::before {
-        animation: loading-spin 1.2s linear infinite !important;
+        transition-duration: 0.01ms !important;
     }
 }

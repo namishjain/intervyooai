@@ -60,7 +60,7 @@ const Interview = () => {
           <span>intervyoo<span>.</span></span>
         </Link>
         <div className="interview-header-meta">
-          <span className="interview-status"><span /> REPORT READY</span>
+          <span className="interview-status"><span aria-hidden="true">✓</span> Report ready</span>
           <Link className="interview-back-link" to="/">Back to workspace <span aria-hidden="true">↗</span></Link>
         </div>
       </header>
@@ -68,10 +68,10 @@ const Interview = () => {
       <div className="interview-layout">
         <aside className="interview-nav" aria-label="Report sections">
           <div className="interview-nav-intro">
-            <p className="interview-overline">YOUR REPORT</p>
-            <h1>Interview<br />prep</h1>
+            <p className="interview-overline">Your report</p>
+            <h1>Interview prep</h1>
           </div>
-          <p className="interview-nav-label">PREPARATION</p>
+          <p className="interview-nav-label">Preparation</p>
           <nav className="interview-section-nav">
             {sections.map((section) => (
               <button
@@ -89,7 +89,9 @@ const Interview = () => {
                   </span>
                 )}
                 {section.id === 'roadmap' && (
-                  <span className="interview-nav-day">{report.preparationPlan?.length ?? 0} DAYS</span>
+                  <span className="interview-nav-day">
+                    {report.preparationPlan?.length ?? 0} {report.preparationPlan?.length === 1 ? 'day' : 'days'}
+                  </span>
                 )}
               </button>
             ))}
@@ -104,7 +106,7 @@ const Interview = () => {
         <section className="interview-main" aria-live="polite">
           <div className="interview-main-heading">
             <div>
-              <p className="interview-overline">PERSONALIZED INTERVIEW REPORT</p>
+              <p className="interview-overline">Personalized interview report</p>
               <h2>{activeSection === 'roadmap' ? 'Your preparation roadmap' : `${activeLabel} questions`}</h2>
               <p className="interview-main-description">
                 {activeSection === 'roadmap'
@@ -114,7 +116,7 @@ const Interview = () => {
             </div>
             <div className="interview-score" aria-label={`Job match score ${report.matchScore} percent`}>
               <span className="interview-score-value">{report.matchScore}<small>%</small></span>
-              <span className="interview-score-caption">JOB MATCH</span>
+              <span className="interview-score-caption">Job match</span>
             </div>
           </div>
 
@@ -126,7 +128,7 @@ const Interview = () => {
                     <span>{day.day}</span>
                   </span>
                   <div className="roadmap-day-content">
-                    <p className="roadmap-day-label">DAY {day.day}</p>
+                    <p className="roadmap-day-label">Day {day.day}</p>
                     <h3>{day.focus}</h3>
                     <ul>
                       {(day.tasks ?? []).map((task) => <li key={task}>{task}</li>)}
@@ -140,19 +142,19 @@ const Interview = () => {
               {(questions ?? []).map((item, index) => (
                 <details className="interview-question-card" key={`${item.question}-${index}`}>
                   <summary className="interview-question-summary">
-                    <span className="question-number">QUESTION {String(index + 1).padStart(2, '0')}</span>
+                    <span className="question-number">Question {String(index + 1).padStart(2, '0')}</span>
                     <span className="question-summary-text">{item.question}</span>
                     <span className="question-chevron" aria-hidden="true" />
                   </summary>
                   <div className="interview-question-details">
                     <div className="question-detail">
-                      <span className="question-detail-label">WHAT THEY’RE LOOKING FOR</span>
+                      <span className="question-detail-label">What they’re looking for</span>
                       <p>{item.intention}</p>
                     </div>
                     <div className="question-answer">
-                      <span className="answer-mark" aria-hidden="true">✦</span>
+                      <span className="answer-mark" aria-hidden="true">↳</span>
                       <div>
-                        <span className="question-detail-label">ANSWER DIRECTION</span>
+                        <span className="question-detail-label">Answer direction</span>
                         <p>{item.answer}</p>
                       </div>
                     </div>
@@ -168,7 +170,7 @@ const Interview = () => {
 
         <aside className="interview-skills" aria-labelledby="skills-title">
           <div className="skills-heading">
-            <p className="interview-overline">WHERE TO FOCUS</p>
+            <p className="interview-overline">Where to focus</p>
             <h2 id="skills-title">Skill gaps</h2>
             <p>A few areas to strengthen before your interview.</p>
           </div>
@@ -176,7 +178,7 @@ const Interview = () => {
             {(report.skillGaps ?? []).map((gap) => (
               <article className={`skill-gap-card severity-${gap.severity?.toLowerCase()}`} key={gap.skill}>
                 <div className="skill-gap-topline">
-                  <span className="skill-gap-indicator" aria-hidden="true" />
+                  <span className="skill-gap-indicator" aria-hidden="true">!</span>
                   <span className="skill-gap-severity">{gap.severity} priority</span>
                 </div>
                 <h3>{gap.skill}</h3>
